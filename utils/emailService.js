@@ -1,8 +1,5 @@
-// backend/utils/emailService.js
 const nodemailer = require('nodemailer');
 
-// Configure your email service here
-// For development, you can use services like Mailtrap or Gmail
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {

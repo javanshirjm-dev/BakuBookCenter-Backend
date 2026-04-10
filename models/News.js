@@ -1,7 +1,5 @@
-// backend/models/News.js
 const mongoose = require('mongoose');
 
-// Helper to keep the schema clean
 const multiLangString = {
     az: { type: String, required: false, default: '' },
     en: { type: String, required: false, default: '' },

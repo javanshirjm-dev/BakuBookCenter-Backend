@@ -1,16 +1,9 @@
 const { sendContactEmail } = require('../utils/mailer');
 
-/**
- * Contact Form Controller
- * POST /api/contact
- * 
- * Handles contact form submissions and sends emails
- */
 const submitContact = async (req, res) => {
     try {
         const { name, email, subject, message, topic } = req.body;
 
-        // Validate all required fields
         if (!name || !email || !subject || !message) {
             return res.status(400).json({
                 success: false,
@@ -18,7 +11,6 @@ const submitContact = async (req, res) => {
             });
         }
 
-        // Validate email format
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
             return res.status(400).json({
@@ -27,7 +19,6 @@ const submitContact = async (req, res) => {
             });
         }
 
-        // Validate message length
         if (message.length < 10) {
             return res.status(400).json({
                 success: false,
@@ -35,7 +26,6 @@ const submitContact = async (req, res) => {
             });
         }
 
-        // Send the contact email to admin
         try {
             await sendContactEmail({
                 name: name.trim(),

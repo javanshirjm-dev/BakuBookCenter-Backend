@@ -1,7 +1,6 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User'); // Adjust path to your User model if needed
+const User = require('../models/User');
 
-// Protect routes - verifies the token
 const protect = async (req, res, next) => {
     let token;
 
@@ -10,7 +9,6 @@ const protect = async (req, res, next) => {
             token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-            // Get user from token, but DO NOT include the password
             req.user = await User.findById(decoded.id).select('-password');
             next();
         } catch (error) {
@@ -24,7 +22,6 @@ const protect = async (req, res, next) => {
     }
 };
 
-// Admin middleware - checks if the verified user has the admin role
 const admin = (req, res, next) => {
     if (req.user && req.user.role === 'admin') {
         next();
@@ -35,7 +32,6 @@ const admin = (req, res, next) => {
 
 const authorizeRoles = (...allowedRoles) => {
     return (req, res, next) => {
-        // req.user is populated by the 'protect' middleware
         if (!req.user || !allowedRoles.includes(req.user.role)) {
             return res.status(403).json({
                 message: `Role (${req.user?.role}) is not allowed to access this resource.`

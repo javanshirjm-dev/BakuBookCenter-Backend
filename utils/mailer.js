@@ -1,25 +1,18 @@
 const nodemailer = require('nodemailer');
 
-/**
- * Initialize email transporter based on environment
- * For Gmail: Set EMAIL_HOST=smtp.gmail.com, EMAIL_PORT=587, EMAIL_USER, EMAIL_PASS in .env
- * Falls back to console logging if not configured
- */
 let transporter = null;
 
-// Create transporter if SMTP credentials are configured
 if (process.env.EMAIL_HOST && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
     transporter = nodemailer.createTransport({
         host: process.env.EMAIL_HOST,
         port: process.env.EMAIL_PORT || 587,
-        secure: false, // Use STARTTLS (false for port 587, true for port 465)
+        secure: false,
         auth: {
             user: process.env.EMAIL_USER,
             pass: process.env.EMAIL_PASS
         }
     });
 
-    // Verify connection
     transporter.verify((error, success) => {
         if (error) {
             console.error('❌ SMTP Connection Error:', error.message);
@@ -30,15 +23,6 @@ if (process.env.EMAIL_HOST && process.env.EMAIL_USER && process.env.EMAIL_PASS) 
     });
 }
 
-/**
- * Send password reset email
- * In development (no SMTP): logs the reset URL to console
- * In production (with SMTP): sends actual email via Mailtrap or configured SMTP
- * 
- * @param {string} email - User's email address
- * @param {string} resetToken - Unhashed reset token (32-byte hex string)
- * @returns {Promise<void>}
- */
 const sendPasswordResetEmail = async (email, resetToken) => {
     try {
         const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/en/resetpassword/${resetToken}`;
@@ -78,7 +62,6 @@ const sendPasswordResetEmail = async (email, resetToken) => {
         };
 
         if (transporter) {
-            // Send via configured SMTP (Mailtrap, Gmail, etc.)
             const info = await transporter.sendMail(mailOptions);
             console.log(`\n✅ Password reset email sent to ${email}`);
             console.log(`📧 Message ID: ${info.messageId}`);
@@ -86,7 +69,6 @@ const sendPasswordResetEmail = async (email, resetToken) => {
             console.log(`\n⏰ Link expires in: 15 minutes\n`);
             return info;
         } else {
-            // Fallback: log to console if no SMTP configured
             console.log('\n\n========== 🔐 PASSWORD RESET EMAIL (DEV MODE - NO SMTP) ==========');
             console.log(`📧 To: ${email}`);
             console.log(`\n🔗 RESET LINK:\n${resetUrl}`);
@@ -103,18 +85,6 @@ const sendPasswordResetEmail = async (email, resetToken) => {
     }
 };
 
-/**
- * Send contact form email
- * Sends the contact message to admin email
- * 
- * @param {Object} contactData - Contact form data
- * @param {string} contactData.name - Sender's name
- * @param {string} contactData.email - Sender's email
- * @param {string} contactData.subject - Subject line
- * @param {string} contactData.message - Message body
- * @param {string} contactData.topic - Topic/category (e.g., "Order Issue")
- * @returns {Promise<void>}
- */
 const sendContactEmail = async (contactData) => {
     try {
         const { name, email, subject, message, topic } = contactData;
@@ -163,14 +133,12 @@ const sendContactEmail = async (contactData) => {
         };
 
         if (transporter) {
-            // Send via configured SMTP
             const info = await transporter.sendMail(mailOptions);
             console.log(`\n✅ Contact email received from ${name} (${email})`);
             console.log(`📧 Message ID: ${info.messageId}`);
             console.log(`📋 Topic: ${topic}\n`);
             return info;
         } else {
-            // Fallback: log to console if no SMTP configured
             console.log('\n\n========== 📧 CONTACT FORM SUBMISSION (DEV MODE - NO SMTP) ==========');
             console.log(`From: ${name} <${email}>`);
             console.log(`Topic: ${topic}`);
